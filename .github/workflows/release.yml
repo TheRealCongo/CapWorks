@@ -82,13 +82,21 @@ jobs:
         env:
           VERSION: ${{ steps.ver.outputs.version }}
 
+      - name: Library sources
+        shell: pwsh
+        # The exact source of FFmpeg and the other obs-deps libraries in the package (scripts/gpl-sources.json, each
+        # download checked by SHA-256 or taken at its git commit), so the GPL source sits beside the program.
+        run: |
+          python scripts/gpl_sources.py out/CapWorks-GPL-sources.zip
+          if ($LASTEXITCODE) { throw "Collecting the library sources failed" }
+
       - name: GitHub release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          $files = @("out/CapWorks.zip", "out/CapWorks.zip.sha256", "out/OBS-Studio-32.2.2-Sources.tar.gz")
+          $files = @("out/CapWorks.zip", "out/CapWorks.zip.sha256", "out/OBS-Studio-32.2.2-Sources.tar.gz", "out/CapWorks-GPL-sources.zip")
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $env:TAG @files --clobber

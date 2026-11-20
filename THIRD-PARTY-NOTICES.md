@@ -42,9 +42,11 @@ charge.
   builds it, and copies the OBS files listed above out of OBS Studio's release).
 - **OBS Studio 32.2.2:** `OBS-Studio-32.2.2-Sources.tar.gz`, attached to every CapWorks release on GitHub
   that contains OBS Studio 32.2.2, and at https://github.com/obsproject/obs-studio/releases/tag/32.2.2.
-- **The libraries above:** https://github.com/obsproject/obs-deps/tree/2026-07-15 holds the build scripts and patches
-  used, and each script names its upstream source by address and commit or checksum (for example FFmpeg at
-  https://github.com/FFmpeg/FFmpeg, commit 38b88335f99e76ed89ff3c93f877fdefce736c13).
+- **The libraries above:** `CapWorks-GPL-sources.zip`, attached to every CapWorks release on GitHub. It holds
+  obs-deps release `2026-07-15` (the build scripts, patches and checksums used) and the exact source each of its
+  scripts pins, by archive and SHA-256 or by git commit (for example FFmpeg 8.1.2 at commit
+  38b88335f99e76ed89ff3c93f877fdefce736c13); its `SOURCES.txt` lists every one. `scripts/gpl_sources.py` collects
+  it from `scripts/gpl-sources.json` and refuses any download whose SHA-256 differs.
 
 **Written offer.** If any of these addresses stops working, TheRealCongo will provide the complete corresponding
 source of any file in a CapWorks package, on request through

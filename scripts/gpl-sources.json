@@ -1,0 +1,197 @@
+{
+  "title": "CapWorks: source code of FFmpeg and the libraries OBS Studio is built with",
+  "intro": "CapWorks runs OBS Studio 32.2.2's own libobs files, unchanged. OBS Studio's source is attached to every\nCapWorks release as OBS-Studio-32.2.2-Sources.tar.gz. The FFmpeg 8.1.2 build and the other libraries in those\nfiles come from obs-deps release 2026-07-15, the one OBS Studio 32.2.2 was built with. This zip holds their exact\nsources: obs-deps itself (the scripts, patches and checksums that configure and build each library) and, for each\nlibrary, the archive or git commit those scripts pin (git ones include their submodules, which obs-deps checks\nout too). The Vulkan headers OBS compiles against come from the Vulkan SDK 1.3.216.0 installer that obs-deps\npins; the same headers are included here from Khronos' Vulkan-Headers at tag v1.3.216.",
+  "sources": [
+    {
+      "name": "obs-deps",
+      "version": "2026-07-15 (the build scripts, patches and checksums)",
+      "licence": "GPL-2.0-or-later",
+      "git": "https://github.com/obsproject/obs-deps.git",
+      "commit": "8683107a02300923abe4f293920f4b5edc8cb624"
+    },
+    {
+      "name": "ffmpeg",
+      "version": "8.1.2",
+      "licence": "GPL-3.0-or-later as built (LGPL-2.1-or-later source)",
+      "git": "https://github.com/FFmpeg/FFmpeg.git",
+      "commit": "38b88335f99e76ed89ff3c93f877fdefce736c13"
+    },
+    {
+      "name": "x264",
+      "version": "r3106",
+      "licence": "GPL-2.0-or-later",
+      "git": "https://github.com/mirror/x264.git",
+      "commit": "eaa68fad9e5d201d42fde51665f2d137ae96baf0"
+    },
+    {
+      "name": "lame",
+      "version": "3.100",
+      "licence": "LGPL-2.0-or-later",
+      "url": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
+      "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+    },
+    {
+      "name": "zlib",
+      "version": "1.3.1",
+      "licence": "Zlib",
+      "git": "https://github.com/madler/zlib.git",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"
+    },
+    {
+      "name": "libpng",
+      "version": "1.6.47",
+      "licence": "libpng-2.0",
+      "url": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.47/lpng1647.zip",
+      "sha256": "883340209fccd5353e406a79e22a2d226fc61666b83e700ab1e367bc1a679101"
+    },
+    {
+      "name": "opus",
+      "version": "1.5.2",
+      "licence": "BSD-3-Clause",
+      "git": "https://github.com/xiph/opus.git",
+      "commit": "ddbe48383984d56acd9e1ab6a090c54ca6b735a6"
+    },
+    {
+      "name": "libogg",
+      "version": "1.3.5",
+      "licence": "BSD-3-Clause",
+      "git": "https://github.com/xiph/ogg.git",
+      "commit": "fa80aae9d50096160f2b56ada35527d7aee3f746"
+    },
+    {
+      "name": "libvorbis",
+      "version": "1.3.7",
+      "licence": "BSD-3-Clause",
+      "git": "https://gitlab.xiph.org/xiph/vorbis.git",
+      "commit": "2eac96b03ff67953354cb0a649c08aa3a23267ef"
+    },
+    {
+      "name": "libvpx",
+      "version": "1.14.1",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.14.1.zip",
+      "sha256": "f40e4c7e7b4025d18be17a8225f8be2f26b349715399cd36c2de573fe976dfd7",
+      "file": "libvpx-1.14.1.zip"
+    },
+    {
+      "name": "svt-av1",
+      "version": "2.3.0",
+      "licence": "BSD-3-Clause-Clear",
+      "git": "https://gitlab.com/AOMediaCodec/SVT-AV1.git",
+      "commit": "6e69def4ec283fe0b71195671245c3b768bebdef"
+    },
+    {
+      "name": "aom",
+      "version": "3.13.1",
+      "licence": "BSD-2-Clause",
+      "git": "https://aomedia.googlesource.com/aom.git",
+      "commit": "d772e334cc724105040382a977ebb10dfd393293"
+    },
+    {
+      "name": "libtheora",
+      "version": "1.1.1",
+      "licence": "BSD-3-Clause",
+      "url": "https://ftp.osuosl.org/pub/xiph/releases/theora/libtheora-1.1.1.zip",
+      "sha256": "f644fef154f7a80e7258c8baec5c510f594d720835855cddce322b924934ba36"
+    },
+    {
+      "name": "mbedtls",
+      "version": "3.6.4",
+      "licence": "Apache-2.0 OR GPL-2.0-or-later",
+      "git": "https://github.com/Mbed-TLS/mbedtls.git",
+      "commit": "c765c831e5c2a0971410692f92f7a81d6ec65ec2"
+    },
+    {
+      "name": "srt",
+      "version": "1.5.2",
+      "licence": "MPL-2.0",
+      "url": "https://github.com/Haivision/srt/archive/refs/tags/v1.5.2.zip",
+      "sha256": "2686f75533bd53ec917dab6129186b124b4d105eadaa6a84e83719ac3b5ae6bd",
+      "file": "srt-1.5.2.zip"
+    },
+    {
+      "name": "librist",
+      "version": "0.2.7",
+      "licence": "BSD-2-Clause",
+      "git": "https://code.videolan.org/rist/librist.git",
+      "commit": "809390b3b75a259a704079d0fb4d8f1b5f7fa956"
+    },
+    {
+      "name": "nv-codec",
+      "version": "13.0.19.0",
+      "licence": "MIT",
+      "git": "https://github.com/FFmpeg/nv-codec-headers.git",
+      "commit": "e844e5b26f46bb77479f063029595293aa8f812d"
+    },
+    {
+      "name": "amf",
+      "version": "1.5.0",
+      "licence": "MIT",
+      "git": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
+      "commit": "afed28d37aca1938da2eedc50599bb3535a987ec"
+    },
+    {
+      "name": "curl",
+      "version": "8.12.1",
+      "licence": "curl",
+      "git": "https://github.com/curl/curl.git",
+      "commit": "57495c64871d18905a0941db9196ef90bafe9a29"
+    },
+    {
+      "name": "jansson",
+      "version": "2.14.1",
+      "licence": "MIT",
+      "git": "https://github.com/akheron/jansson.git",
+      "commit": "96d160df90016066d04d493d1d69639474ba4f20"
+    },
+    {
+      "name": "simde",
+      "version": "0.8.2",
+      "licence": "MIT",
+      "git": "https://github.com/simd-everywhere/simde.git",
+      "commit": "71fd833d9666141edcd1d3c109a80e228303d8d7"
+    },
+    {
+      "name": "uthash",
+      "version": "2.3.0",
+      "licence": "BSD-1-Clause",
+      "git": "https://github.com/troydhanson/uthash.git",
+      "commit": "e493aa90a2833b4655927598f169c31cfcdf7861"
+    },
+    {
+      "name": "zstd",
+      "version": "v1.5.7",
+      "licence": "BSD-3-Clause",
+      "git": "https://github.com/facebook/zstd.git",
+      "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
+    },
+    {
+      "name": "vpl",
+      "version": "v2.14.0",
+      "licence": "MIT",
+      "git": "https://github.com/intel/libvpl.git",
+      "commit": "025d43d086a3e663184cb49febe86152bf05409f"
+    },
+    {
+      "name": "wil",
+      "version": "v1.0.240803.1",
+      "licence": "MIT",
+      "git": "https://github.com/microsoft/wil.git",
+      "commit": "f0c6a81c0c9a4b23b6801f40554b8bec425a83b4"
+    },
+    {
+      "name": "detours",
+      "version": "4.0.1 (the x64 pin)",
+      "licence": "MIT",
+      "git": "https://github.com/microsoft/detours.git",
+      "commit": "e4bfd6b03e50de46b47abfbd1e46b384f0c5f833"
+    },
+    {
+      "name": "vulkan-headers",
+      "version": "1.3.216 (the headers inside Vulkan SDK 1.3.216.0)",
+      "licence": "Apache-2.0 OR MIT",
+      "git": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "commit": "3ef4c97fd6ea001d75a8e9da408ee473c180e456"
+    }
+  ]
+}
