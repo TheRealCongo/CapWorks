@@ -1,0 +1,126 @@
+name: Release
+
+# CapWorks: a v* tag (e.g. v0.3.0) builds it with Windows' own C# compiler and OBS Studio's official runtime (pinned
+# by version and SHA-256 in build.ps1), runs the unit tests, and makes a GitHub release with the changelog, CapWorks.zip
+# (one "CapWorks" folder holding CapWorks.exe), CapWorks.zip.sha256 (BaseWorks checks the download against it) and
+# OBS Studio's matching source (GPL).
+# Only the unit tests run here: the capture, encoder and window tests need a real GPU and desktop, so the full suite
+# (build\RecorderTests.exe) runs on a PC before tagging, never next to a running game.
+# The tag is the version (v1.2.3 = 1.2.3), and CHANGELOG.md must have a "## <version>" section in plain words.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build and publish again, e.g. v0.3.0'
+        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = $env:TAG
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') { throw "Tag $tag isn't a version like v0.3.0." }
+          $version = $Matches[1]
+          $text = Get-Content CHANGELOG.md -Raw
+          $m = [regex]::Match($text, "(?ms)^## $([regex]::Escape($version))\b[^\n]*\n(.*?)(?=^## |\z)")
+          if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no '## $version' section." }
+          New-Item -ItemType Directory -Force out | Out-Null
+          $notes = $m.Groups[1].Value.Trim() + "`n`nCapWorks is free software under the GPL (see LICENSE and THIRD-PARTY-NOTICES.md). It runs OBS Studio's official, unmodified runtime; OBS Studio's matching source is attached to this release.`n`nThis build is not code-signed yet: if Windows SmartScreen warns on first start, choose More info, then Run anyway. CapWorks.zip.sha256 holds the zip's SHA-256."
+          $notes | Set-Content -Encoding utf8 out/release-notes.md
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "CapWorks $version"
+
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1 -Version $env:VERSION
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+
+      - name: Unit tests
+        shell: pwsh
+        run: |
+          ./build/RecorderTests.exe --unit
+          if ($LASTEXITCODE) { throw "The unit tests failed" }
+
+      - name: Package
+        shell: pwsh
+        # One "CapWorks" folder: the program, OBS's runtime beside it and the licences; never the test programs or their output.
+        run: |
+          $dir = "out/CapWorks"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item build/CapWorks.exe, build/LICENSE, build/THIRD-PARTY-NOTICES.md, build/*.dll, build/obs-*-test.exe $dir
+          Copy-Item build/licenses, build/obs $dir -Recurse
+          if ((Get-Item "$dir/CapWorks.exe").VersionInfo.ProductVersion -ne $env:VERSION) { throw "CapWorks.exe isn't version $env:VERSION" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $dir), "$PWD/out/CapWorks.zip", [System.IO.Compression.CompressionLevel]::Optimal, $true)
+          $sha = (Get-FileHash out/CapWorks.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          [System.IO.File]::WriteAllText("$PWD/out/CapWorks.zip.sha256", "$sha  CapWorks.zip`n")
+          Copy-Item "deps/obs-32.2.2/OBS-Studio-32.2.2-Sources.tar.gz" out/
+          Get-Item out/CapWorks.zip, out/CapWorks.zip.sha256, out/OBS-Studio-32.2.2-Sources.tar.gz | Select-Object Name, Length
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+
+      - name: GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $files = @("out/CapWorks.zip", "out/CapWorks.zip.sha256", "out/OBS-Studio-32.2.2-Sources.tar.gz")
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --clobber
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            "Replaced the files on the existing $env:TAG release."
+          } else {
+            gh release create $env:TAG @files --title "CapWorks $env:VERSION" --notes-file out/release-notes.md --verify-tag
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Clean up past releases
+        # Past releases lose their program files; their notes, tags and OBS source stay (the GPL source must stay available).
+        # This release's files, drafts, newer pre-releases and builds of work not released yet stay.
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THIS_TAG: ${{ env.TAG }}
+        run: |
+          repo="$GITHUB_REPOSITORY"
+          latest=$(gh api "repos/$repo/releases/latest" --jq '.tag_name + " " + .created_at') || exit 0
+          latest_tag=${latest% *}
+          latest_at=${latest#* }
+          echo "Keeping the files of $latest_tag and $THIS_TAG, drafts, newer pre-releases, and builds of work newer than $latest_tag."
+          gh api --paginate "repos/$repo/releases?per_page=100" --jq ".[] | select((.draft | not) and .created_at < \"$latest_at\" and .tag_name != \"$THIS_TAG\") | .tag_name as \$t | .assets[] | select(.name | endswith(\"-Sources.tar.gz\") | not) | \"\(.id) \(\$t) \(.name)\"" |
+            while read -r id tag name; do
+              if gh api -X DELETE "repos/$repo/releases/assets/$id" > /dev/null; then echo "Removed $name from $tag"; else echo "::warning::Couldn't remove $name from $tag"; fi
+            done
+          gh api --paginate "repos/$repo/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired | not) | "\(.id) \(.workflow_run.head_sha) \(.name)"' |
+            while read -r id sha name; do
+              # "ahead": the newest release contains this build's commit and has moved past it.
+              if [ "$(gh api "repos/$repo/compare/$sha...$latest_tag?per_page=1" --jq .status 2>/dev/null)" = ahead ]; then
+                if gh api -X DELETE "repos/$repo/actions/artifacts/$id" > /dev/null; then echo "Removed build $name ($sha)"; else echo "::warning::Couldn't remove build $name"; fi
+              fi
+            done

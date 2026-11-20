@@ -1,0 +1,5 @@
+build/
+*.mkv
+*.mp4
+deps/
+out/
