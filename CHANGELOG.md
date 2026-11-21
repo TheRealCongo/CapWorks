@@ -11,7 +11,7 @@
   - The encoder chip ("HEVC · NVENC · light · …") moved from the header to the status bar, and the encoder's name also shows at the top right. The elapsed time shows at the top right as well as in the Recording panel.
   - The windows list is the Windows panel, with its count in the panel's title. Record and Stop, the big clock and the status line are in the Recording panel under it.
   - The start/stop key (Ctrl+Alt+R) moved from the bottom left to the right end of the toolbar, and is written Ctrl+Alt+R.
-  - Six small buttons in the spine (Ba, Cu, Ro, Vo, Ca, Le) open or switch to the other Works apps. A button is dimmed when that app can't be opened from here; press it and CapWorks says "Install BaseWorks to switch apps".
+  - Six small buttons in the spine (Ba, Cl, Ro, Vo, Ca, Le) open or switch to the other Works apps. A button is dimmed when that app can't be opened from here; press it and CapWorks says "Install BaseWorks to switch apps".
   - Ctrl K opens a list of commands (start or stop recording, refresh, open the recordings folder, settings, switch app). There is a Search commands button for it at the top right.
   - Only one CapWorks runs at a time. Starting a second one brings the open window forward (it is restored first if it was minimized).
   - Themes are now Light (the default), Dark and High contrast. Your old choice is kept: Console, Midnight and OD green become Dark, Paper becomes Light. "Accent colour" is now "App colour" and starts as CapWorks blue; the colour swatches and the hue slider are still there. Your saved app colour is kept.

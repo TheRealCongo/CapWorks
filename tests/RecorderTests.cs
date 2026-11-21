@@ -1478,14 +1478,14 @@ static class RecorderTests {
 
   static void UnitsSwitcher() {
     var ids = new List<string>(); foreach (var a in Works.Apps) ids.Add(a.Id + ":" + a.Code + ":" + a.Colour);
-    Check("the six Works apps, in the spine's order, with their codes and colours", string.Join(",", ids.ToArray()) == "baseworks:Ba:#F5B400,cutworks:Cu:#7C4DFF,roadworks:Ro:#0FA3A0,voxworks:Vo:#FF6A13,capworks:Ca:#1F7FFF,leafworks:Le:#23A55A");
+    Check("the six Works apps, in the spine's order, with their codes and colours", string.Join(",", ids.ToArray()) == "baseworks:Ba:#F5B400,clipworks:Cl:#7C4DFF,roadworks:Ro:#0FA3A0,voxworks:Vo:#FF6A13,capworks:Ca:#1F7FFF,leafworks:Le:#23A55A");
     Check("this app is capworks, and its colour is the app colour (accent 'theme')", Works.SelfId == "capworks" && Works.Find("capworks").Colour == Theming.AppColourHex && Works.Find("nope") == null);
-    string exe = @"C:\Suite\CapWorks\CapWorks.exe", cut = @"C:\Suite\CutWorks\CutWorks.exe", suite = @"D:\Apps\BaseWorks.exe";
+    string exe = @"C:\Suite\CapWorks\CapWorks.exe", cut = @"C:\Suite\ClipWorks\ClipWorks.exe", suite = @"D:\Apps\BaseWorks.exe";
     var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     Func<string, bool> exists = delegate(string p) { return have.Contains(p); };
-    Check("switcher: nothing beside this app and no BaseWorks: no way to open anything", Switcher.Plan("cutworks", exe, null, exists) == null && Switcher.Plan("baseworks", exe, null, exists) == null);
+    Check("switcher: nothing beside this app and no BaseWorks: no way to open anything", Switcher.Plan("clipworks", exe, null, exists) == null && Switcher.Plan("baseworks", exe, null, exists) == null);
     have.Add(cut);
-    var p1 = Switcher.Plan("cutworks", exe, null, exists);
+    var p1 = Switcher.Plan("clipworks", exe, null, exists);
     Check("switcher: the app's exe beside this one's folder (dirname(dirname(exe)) + App + App.exe) is started with no arguments", p1 != null && p1.Exe == cut && p1.Args == "", p1 == null ? "none" : p1.Exe);
     Check("switcher: another app that isn't there is still not openable", Switcher.Plan("voxworks", exe, null, exists) == null);
     have.Add(suite);
@@ -1493,7 +1493,7 @@ static class RecorderTests {
     Check("switcher: otherwise BaseWorks (SuitePath) is started with --open <id>", p2 != null && p2.Exe == suite && p2.Args == "--open voxworks", p2 == null ? "none" : p2.Args);
     var p3 = Switcher.Plan("baseworks", exe, suite, exists);
     Check("switcher: for BaseWorks itself the SuitePath branch starts BaseWorks.exe with no arguments", p3 != null && p3.Exe == suite && p3.Args == "");
-    Check("switcher: the sibling wins over BaseWorks when both are there", Switcher.Plan("cutworks", exe, suite, exists).Exe == cut);
+    Check("switcher: the sibling wins over BaseWorks when both are there", Switcher.Plan("clipworks", exe, suite, exists).Exe == cut);
     have.Remove(suite);
     Check("switcher: a SuitePath that doesn't exist counts as none", Switcher.Plan("voxworks", exe, suite, exists) == null);
     Check("switcher: this app itself and an unknown id have no plan", Switcher.Plan("capworks", exe, suite, exists) == null && Switcher.Plan("zzz", exe, suite, exists) == null);
@@ -1537,15 +1537,15 @@ static class RecorderTests {
       Invoke(form, delegate { form.RefreshApps(); });
       bool all = true; foreach (var a in Works.Apps) if (a.Id != "capworks" && !form.SwitchDimmed(a.Id)) all = false;
       Check("the switcher dims the five other apps when none can be opened, and this app is not dimmed", all && !form.SwitchDimmed("capworks"));
-      Invoke(form, delegate { form.PressSwitch("cutworks"); });
+      Invoke(form, delegate { form.PressSwitch("clipworks"); });
       Check("pressing one that can't open says 'Install BaseWorks to switch apps' and starts nothing", form.StatusText == "Install BaseWorks to switch apps" && Switched.Count == 0, form.StatusText);
       Invoke(form, delegate { form.PressSwitch("capworks"); });
       Check("pressing this app's own button does nothing", Switched.Count == 0);
-      have.Add(root + @"\CutWorks\CutWorks.exe");
+      have.Add(root + @"\ClipWorks\ClipWorks.exe");
       Invoke(form, delegate { form.RefreshApps(); });
-      Check("an app installed beside this one is not dimmed, the others still are", !form.SwitchDimmed("cutworks") && form.SwitchDimmed("voxworks"));
-      Invoke(form, delegate { form.PressSwitch("cutworks"); });
-      Check("pressing it starts its exe, with no arguments (the fake launcher saw it; nothing real ran)", Switched.Count == 1 && Switched[0] == root + @"\CutWorks\CutWorks.exe|", string.Join(";", Switched.ToArray()));
+      Check("an app installed beside this one is not dimmed, the others still are", !form.SwitchDimmed("clipworks") && form.SwitchDimmed("voxworks"));
+      Invoke(form, delegate { form.PressSwitch("clipworks"); });
+      Check("pressing it starts its exe, with no arguments (the fake launcher saw it; nothing real ran)", Switched.Count == 1 && Switched[0] == root + @"\ClipWorks\ClipWorks.exe|", string.Join(";", Switched.ToArray()));
       suite = suiteExe; have.Add(suiteExe);
       Invoke(form, delegate { form.RefreshApps(); });
       Check("with BaseWorks known, every other app is openable (not dimmed)", !form.SwitchDimmed("baseworks") && !form.SwitchDimmed("roadworks") && !form.SwitchDimmed("voxworks") && !form.SwitchDimmed("leafworks"));
@@ -1556,7 +1556,7 @@ static class RecorderTests {
       Invoke(form, delegate { form.PressSwitch("leafworks"); });
       Check("when starting fails the status line says which app and why", form.StatusText == "Couldn't open LeafWorks: boom", form.StatusText);
       SwitchError = null;
-      Check("each switcher button has a tooltip with the app's name; the utilities are named too", form.SwitchTip("cutworks") == "CutWorks" && form.SwitchTip("capworks") == "CapWorks" && form.SwitchTip("leafworks") == "LeafWorks" && form.Spine.TipOf("util:settings") == "Settings" && form.Spine.TipOf("util:folder") == "Open recordings folder");
+      Check("each switcher button has a tooltip with the app's name; the utilities are named too", form.SwitchTip("clipworks") == "ClipWorks" && form.SwitchTip("capworks") == "CapWorks" && form.SwitchTip("leafworks") == "LeafWorks" && form.Spine.TipOf("util:settings") == "Settings" && form.Spine.TipOf("util:folder") == "Open recordings folder");
       var opened = new List<string>(); form.OpenFolder = delegate(string f) { opened.Add(f); };
       Invoke(form, delegate { form.Spine.PressUtility("folder"); });
       Check("the spine's folder button opens the recordings folder, the same as the toolbar's", opened.Count == 1, opened.Count.ToString());
@@ -1572,7 +1572,7 @@ static class RecorderTests {
     var opened = new List<string>(); form.OpenFolder = delegate(string f) { opened.Add(f); };
     Invoke(form, delegate { form.OpenCommandsForTest(); });
     Check("the command list opens with the window's commands: start or stop, refresh, the folder, settings, and switching to each other app",
-      form.CommandsOpen && string.Join("|", form.CommandLabels.ToArray()) == "Start recording|Refresh the window list|Open the recordings folder|Open settings|Switch to BaseWorks|Switch to CutWorks|Switch to RoadWorks|Switch to VoxWorks|Switch to LeafWorks", string.Join("|", form.CommandLabels.ToArray()));
+      form.CommandsOpen && string.Join("|", form.CommandLabels.ToArray()) == "Start recording|Refresh the window list|Open the recordings folder|Open settings|Switch to BaseWorks|Switch to ClipWorks|Switch to RoadWorks|Switch to VoxWorks|Switch to LeafWorks", string.Join("|", form.CommandLabels.ToArray()));
     Invoke(form, delegate { form.TypeCommand("switch"); });
     Check("typing filters it: 'switch' leaves the five switch commands", form.CommandLabels.Count == 5 && form.CommandLabels[0] == "Switch to BaseWorks");
     Invoke(form, delegate { form.TypeCommand("fresh"); });

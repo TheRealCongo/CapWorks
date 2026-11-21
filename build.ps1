@@ -2,7 +2,7 @@
 #   build\CapWorks.exe   the Recorder
 #   build\*.dll, build\obs\     libobs and the parts of it the Recorder uses, copied unmodified from OBS Studio's official release (see THIRD-PARTY-NOTICES.md)
 #   build\LICENSE, build\THIRD-PARTY-NOTICES.md, build\licenses\   the licenses that travel with the program
-#   build\RecorderTests.exe     the automated tests (test only); build\testbin\ holds ffprobe for them, from CutWorks (test only)
+#   build\RecorderTests.exe     the automated tests (test only); build\testbin\ holds ffprobe for them, from ClipWorks (test only)
 # The OBS release is fetched once into deps\ (not in git) and checked against its published SHA-256 before anything is used.
 # -Test runs build\RecorderTests.exe after building and fails if any test does. -Version sets the program's version.
 # Works in Windows PowerShell 5.1 and PowerShell 7.
@@ -118,11 +118,11 @@ $lic = Join-Path $root "licenses"
 Get-ChildItem $lic -Recurse -File | ForEach-Object { CopyIfChanged $_.FullName (Join-Path $build ("licenses\" + $_.FullName.Substring($lic.Length + 1))) }
 
 # Test only: ffprobe to check the recordings, kept apart from the Recorder's own libraries: from the folder WORKS_FFPROBE_DIR
-# names, else from the copy an installed CutWorks ships.
-$studioBin = @($env:WORKS_FFPROBE_DIR, (Join-Path $env:USERPROFILE "Works AppData\CutWorks\resources\bin")) | Where-Object { $_ -and (Test-Path (Join-Path $_ "ffprobe.exe")) } | Select-Object -First 1
+# names, else from the copy an installed ClipWorks ships.
+$studioBin = @($env:WORKS_FFPROBE_DIR, (Join-Path $env:USERPROFILE "Works AppData\ClipWorks\resources\bin")) | Where-Object { $_ -and (Test-Path (Join-Path $_ "ffprobe.exe")) } | Select-Object -First 1
 if ($studioBin) {
   foreach ($f in (Get-ChildItem $studioBin -File)) { CopyIfChanged $f.FullName (Join-Path $build ("testbin\" + $f.Name)) }
-} elseif (-not (Test-Path (Join-Path $build "testbin\ffprobe.exe"))) { Write-Host "ffprobe not found (install CutWorks, or set WORKS_FFPROBE_DIR to a folder with ffprobe.exe): the tests that check recorded files will fail" }
+} elseif (-not (Test-Path (Join-Path $build "testbin\ffprobe.exe"))) { Write-Host "ffprobe not found (install ClipWorks, or set WORKS_FFPROBE_DIR to a folder with ffprobe.exe): the tests that check recorded files will fail" }
 
 # Test only: the same program code (without its Main) plus the tests and their animated window.
 $testSources = ($app | Where-Object { (Split-Path $_ -Leaf) -ne "Program.cs" }) + (Join-Path $root "tests\RecorderTests.cs") + (Join-Path $root "tests\TestWindow.cs") + (Join-Path $root "tests\Diag.cs") + (Join-Path $root "tests\GpuSafety.cs") + (Join-Path $root "tests\Probe.cs")

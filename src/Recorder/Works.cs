@@ -19,7 +19,7 @@ static class Works {
   // WORKS-IDENTITY.md: the names, codes and colours, in the order the spine shows them.
   public static readonly WorksApp[] Apps = {
     new WorksApp { Id = "baseworks", Name = "BaseWorks", Code = "Ba", Colour = "#F5B400" },
-    new WorksApp { Id = "cutworks", Name = "CutWorks", Code = "Cu", Colour = "#7C4DFF" },
+    new WorksApp { Id = "clipworks", Name = "ClipWorks", Code = "Cl", Colour = "#7C4DFF" },
     new WorksApp { Id = "roadworks", Name = "RoadWorks", Code = "Ro", Colour = "#0FA3A0" },
     new WorksApp { Id = "voxworks", Name = "VoxWorks", Code = "Vo", Colour = "#FF6A13" },
     new WorksApp { Id = "capworks", Name = "CapWorks", Code = "Ca", Colour = "#1F7FFF" },
